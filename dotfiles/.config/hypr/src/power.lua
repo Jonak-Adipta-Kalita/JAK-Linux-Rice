@@ -44,7 +44,17 @@ local function apply_battery_profile()
 	hl.animation({ leaf = "workspaces", enabled = false })
 end
 
-local AC_PATH = "/sys/class/power_supply/AC0/online"
+local function find_ac_path()       --Creating better AC_PATH
+    local p = io.popen("grep -lx Mains /sys/class/power_supply/*/type 2>/dev/null")
+    if not p then return nil end
+    local type_file = p:read("*l")
+    p:close()
+    if not type_file then return nil end
+    return (type_file:gsub("type$", "online"))
+end
+
+local AC_PATH = find_ac_path()
+
 local function is_on_ac()
 	local f = io.open(AC_PATH, "r")
 	if not f then return true end
